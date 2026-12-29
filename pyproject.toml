@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "paired-sampling-sensitivity"
+version = "1.0.0"
+description = "Paired analysis of support-frame sampling and classifier selection"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "scipy>=1.10"]
+readme = "README.md"
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[tool.setuptools]
+packages = ["sampling_sensitivity"]
+py-modules = ["paired_sampling"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.black]
+line-length = 92
+target-version = ["py310"]
