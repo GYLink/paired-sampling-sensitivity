@@ -1,4 +1,4 @@
-"""Leave-one-day-out sampling and matched task construction (S14–S15)."""
+"""PSSA session rotations and held-out days (S7.3, S13–S14)."""
 from itertools import combinations
 import numpy as np
 
@@ -80,7 +80,7 @@ def held_day_blocks(
 
 
 def split_thresholds(rows, thresholds=(0, 0.25, 0.5, 1), *, atol=1e-8):
-    """S15. Report conditional counts separately from forced-choice regret."""
+    """S14. Report conditional counts separately from forced-choice regret."""
     margin = np.array([row["margin"] for row in rows])
     test = np.array([row["test_gap"] for row in rows])
     loss = np.array([row["regret"] for row in rows])

@@ -1,4 +1,4 @@
-"""Matched task aggregation and selection (Algorithm 1)."""
+"""Paired Sampling Sensitivity Analysis (PSSA): Algorithm 1."""
 import numpy as np
 from .probability import _validate, summarize, interaction
 from .bounds import assignment_accuracy
@@ -8,7 +8,7 @@ from .selection import select
 def paired_analysis(
     orders, *, mode, q=0.25, delta=0.0, required=False, constraints=None, atol=1e-8
 ):
-    """Run the paired analysis on matched orders without embedding classifiers.
+    """Run PSSA on matched orders without embedding classifiers.
 
     Each order is (labels, reference, candidates). The reference is the
     output of prototype_scores. The candidates mapping has keys 611 and

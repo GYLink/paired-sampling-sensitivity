@@ -1,4 +1,4 @@
-"""Small independent checks by exhaustive averaging of assignment outcomes."""
+"""Check the PSSA recurrence and gain bounds by exhaustive enumeration."""
 from itertools import combinations, product
 from math import comb
 import numpy as np
@@ -75,4 +75,4 @@ def validate(seed=2312112):
 
 
 if __name__ == "__main__":
-    print(f"Maximum recurrence error against enumeration: {validate():.3g} pp")
+    print(f"PSSA maximum recurrence error against enumeration: {validate():.3g} pp")

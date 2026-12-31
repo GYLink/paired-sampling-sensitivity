@@ -1,9 +1,9 @@
-"""From fixed-pool features to Algorithm 1 with external candidate scores."""
+"""Run PSSA (Algorithm 1) with fixed support pools and external scores."""
 from argparse import ArgumentParser
 import json
 import numpy as np
 
-from sampling_sensitivity.analysis import paired_analysis
+from sampling_sensitivity import pssa
 from sampling_sensitivity.sampling import matched_orders
 
 
@@ -31,7 +31,7 @@ def evaluate(
         }
 
     orders = matched_orders(pools, queries, labels, external, repeats=repeats, seed=seed)
-    return paired_analysis(
+    return pssa(
         orders,
         mode="joint" if pools.shape[1] == 5 else "subset",
         q=q,

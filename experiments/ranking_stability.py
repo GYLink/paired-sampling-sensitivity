@@ -1,4 +1,4 @@
-"""Compare classifier rankings on matched tasks and held-out sessions."""
+"""Use PSSA to compare classifier rankings on matched tasks and held-out sessions."""
 from argparse import ArgumentParser
 from itertools import combinations
 import json
@@ -38,7 +38,7 @@ def endpoint_ranking(accuracies, *, atol=1e-9):
 
 
 def crossed_tasks(score_orders, labels, *, way, groups=20, tasks=30, seed=7731):
-    """S11.3. Cross frame orders with fixed groups of random class subsets.
+    """S10.3. Cross frame orders with fixed groups of random class subsets.
 
     Input shape (orders, candidates, queries, classes, states).
     Return cell means (orders, groups, candidates, 2) with I and S last.

@@ -1,4 +1,4 @@
-"""Measure sampling effects from ordered support pools and fixed queries."""
+"""Run PSSA on ordered support pools and fixed queries."""
 from argparse import ArgumentParser
 import json
 

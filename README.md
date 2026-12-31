@@ -1,8 +1,8 @@
-# Paired Analysis of Sampling Sensitivity
+# Paired Sampling Sensitivity Analysis (PSSA)
 
-Code for **When Does Support Frame Sampling Affect Classifier Selection in Few-Shot Object Recognition?**
+Code for **Cross-Class Sampling Dependence and Classifier Ranking Stability in Few-Shot Object Recognition**
 
-When recordings share a session index across objects, two samplers can pick exactly the same distribution of frames for each object and still produce different classifier rankings. This package measures that effect and checks whether a classifier keeps its lead under every admissible sampling rule.
+When recordings share a session index across objects, two samplers can pick exactly the same distribution of frames for each object and still produce different classifier rankings. PSSA compares classifiers on the same support sets and queries. It bounds their expected accuracy difference under a common sampling rule, then checks whether one classifier retains its lead across all admissible rules.
 
 The repository contains the method, experiment drivers, synthetic examples and tests. Supply your own features and candidate scores. The examples require no dataset, pretrained weights, external classifiers or network access after installation.
 
@@ -17,11 +17,27 @@ python -m experiments.higher_order_validation
 python -m pytest -q
 ```
 
-The first example runs both branches of Algorithm 1 on synthetic inputs. It prints the interaction, its Monte Carlo standard error and a paired gap interval for each allocation. The independent theory check enumerates assignments for two to six classes, including tied scores. The tests also check finite-pool risk, attainable distributions, threshold decisions and held-out evaluation.
+The synthetic example uses the five-way joint model and the ten-class uniform-subset model in Algorithm 1. It prints the interaction, its Monte Carlo standard error and a paired gap interval for each allocation. The independent theory check enumerates assignments for two to six classes, including tied scores. The tests also check finite-pool risk, attainable distributions, threshold decisions and held-out evaluation.
 
 For library use, run `python -m pip install .`. The core package needs NumPy and SciPy. The original `import paired_sampling` API is preserved through a small import module. Keep the package alongside it when using the source directly. Experiment scripts and tests run from the checkout.
 
-## Run a paired comparison
+## Run PSSA
+
+For a quick check, run the following from the repository root. For each sampling rule, the gain compares balanced and concentrated frame allocations. The example checks the decomposition in Eq. (6).
+
+```python
+import numpy as np
+from examples.synthetic_example import run
+
+for n in (5, 10):
+    result = run(n, seed=42, repeats=4)
+    np.testing.assert_allclose(result["D"], result["D1"] + result["D2"], atol=1e-10)
+    print(f"PSSA ({n} classes): D = {result['D']:.4f} pp")
+```
+
+The public function `sampling_sensitivity.pssa` implements Algorithm 1. It is an alias of `paired_analysis`, so existing scripts keep the same arguments and return values. For an example with a callback, see [synthetic_example.py](examples/synthetic_example.py).
+
+### Supply external scores
 
 This short example uses a random score table to stand in for an external score provider. The table demonstrates the interface and has no benchmark interpretation.
 
@@ -41,7 +57,7 @@ for k, row in result["decisions"].items():
     print(row["lower"][0, 1], row["upper"][0, 1], row["regret"])
 ```
 
-For an external scoring function that needs the sampled frames, pass a callback to `sampling_sensitivity.sampling.matched_orders`. It receives the ordered support pools and query matrix once per order. Return a mapping from each allocation to a dictionary of candidate scores. See [the example](examples/synthetic_example.py). The reference prototype is included automatically by this helper. The lower-level [paired_analysis](sampling_sensitivity/analysis.py) also accepts a caller-defined candidate list independent of the reference.
+For an external scoring function that needs the sampled frames, pass a callback to `sampling_sensitivity.sampling.matched_orders`. It receives the ordered support pools and query matrix once per order. Return a mapping from each allocation to a dictionary of candidate scores. See [the example](examples/synthetic_example.py). The reference prototype is included automatically by this helper. The lower-level [pssa](sampling_sensitivity/analysis.py) also accepts a caller-defined candidate list independent of the reference.
 
 ## Input conventions
 
@@ -61,10 +77,10 @@ Normalize individual frame features before averaging. The prototype functions pe
 - A gain is accuracy under 332 minus accuracy under 611. The interaction is **D = ΔI − ΔS**, with **D1 = ΔI − ΔJ** and **D2 = ΔJ − ΔS**. MCSE uses the sample standard deviation of paired order effects divided by the square root of the number of orders. It is undefined for one order and conditional on the fixed pools and queries.
 - In the uniform-subset model, **q** is the probability that a pair is selected together. Session agreement also occurs by chance and has probability (1 + 2q)/3. Under independent copying, q = ρ². The default q = 0.25 corresponds to 0.50 agreement.
 - **lower[i,j]** and **upper[i,j]** bound the expected accuracy of i minus j under the same rule. Average matched outcomes before optimizing when a single law governs all tasks. Use `task_bounds(..., common=False)` only for the separate task-specific sensitivity analysis.
-- A candidate's **margin** is its smallest lower bound over opponents. A lead is certified if the margin exceeds δ. The screen uses a numerical guard of 1e−8 pp as in S15. Pass `atol=0` to `select` or `paired_analysis` for the strict mathematical comparison. If none qualifies, the default action is abstention. With `required=True`, the first maximizer in candidate order is returned as uncertified. Worst-case regret is max(0, −margin).
+- A candidate's **margin** is its smallest lower bound over opponents. A lead is certified if the margin exceeds δ. The screen uses a numerical guard of 1e−8 pp as in S14. Pass `atol=0` to `select` or `pssa` for the strict mathematical comparison. If none qualifies, the default action is abstention. With `required=True`, the first maximizer in candidate order is returned as uncertified. Worst-case regret is max(0, −margin).
 - Bounds apply to the given tasks, candidates and family of laws. Evaluate transfer to new recordings separately.
 
-## Paper to code
+## PSSA in the paper and code
 
 | Paper | Implementation |
 | --- | --- |
@@ -74,10 +90,12 @@ Normalize individual frame features before averaging. The prototype functions pe
 | Eq. 7, Proposition 3 | [Margin variance under a common score shift](sampling_sensitivity/risk.py) |
 | Eqs. 8–9 | [Conditional copying and coefficient recurrence](sampling_sensitivity/probability.py) |
 | Eq. 10, Proposition 4 and Corollary 1 | [Gain derivative, identifiability and extremal laws](sampling_sensitivity/higher_order.py) |
-| Eq. 11, Proposition 5 | [Joint LP and uniform-subset hull](sampling_sensitivity/bounds.py), [selection and regret](sampling_sensitivity/selection.py) |
+| Eq. 11, Proposition 5 and Corollary 2 | [Joint LP and uniform-subset hull](sampling_sensitivity/bounds.py), [selection and regret](sampling_sensitivity/selection.py) |
 | Algorithm 1 | [Aggregation over matched orders](sampling_sensitivity/analysis.py) and [end-to-end driver](experiments/paired_tasks.py) |
 
-For five classes the driver solves the LP over all 3⁵ assignments with fixed pair tables. For other task sizes it uses the uniform-subset model and classwise scores. The two feasible families can differ even at the same q. In the subset branch the recurrence uses quadratic time and linear working memory per query. Both bound solvers can return distributions attaining the endpoints via `return_laws=True`. The joint solver checks feasibility, the dual bound and the primal–dual gap.
+[Tests for Corollary 2](tests/test_pssa.py) check when the paired interval is strictly tighter and when the endpoints coincide. The direct bounds use one feasible distribution for both classifiers. Separate bounds allow each classifier to attain its own extremum independently.
+
+For five classes, the driver solves the LP over all 3⁵ assignments with fixed pair tables. For other task sizes it uses the uniform-subset model and classwise scores. The two feasible families can differ even at the same q. In the subset branch the recurrence uses quadratic time and linear working memory per query. Both bound solvers can return distributions attaining the endpoints via `return_laws=True`. The joint solver checks feasibility, the dual bound and the primal–dual gap.
 
 ## Run on local inputs
 
@@ -95,6 +113,6 @@ python -m experiments.computational_efficiency --repeats 5
 3. **Held-out transfer.** Supply `validation` and `test`, both shaped `(blocks, candidates, 243)` in percent. Keep candidate positions fixed. The procedure freezes the validation choice before evaluating it on the test block. [Recording protocols](experiments/recording_protocols.py) provide session rotations, held-day splits over unique integer frame IDs and threshold summaries. Day indices are zero-based. Reused objects and days do not give independent population trials.
 4. **Timing.** Measure the recurrence and hull separately on in-memory inputs. Hardware and workload affect the results. These timings exclude feature extraction and model fitting.
 
-[Ranking diagnostics](experiments/ranking_stability.py) distinguish strict pair reversals from changes of winner and compute both directional losses. For crossed subsets, provide scores shaped `(orders, candidates, queries, classes, states)`. Put candidates in the desired tie priority. [Disjoint-query screening](experiments/disjoint_queries.py) accepts comparison-by-243 tables of paired gaps. Freeze the screen on one image set before evaluating the other.
+The screening tolerance is described in S14 and S15 reports timings on measured scores. The timing example uses synthetic scores. [Ranking diagnostics](experiments/ranking_stability.py) distinguish strict pair reversals from changes of winner and compute both directional losses. For crossed subsets, provide scores shaped `(orders, candidates, queries, classes, states)`. Put candidates in the desired tie priority. [Disjoint-query screening](experiments/disjoint_queries.py) accepts comparison-by-243 tables of paired gaps. Freeze the screen on one image set before evaluating the other.
 
 The tests and examples generate their inputs at runtime. Reproducing dataset-specific tables additionally requires the original frame pools, fixed feature extractors and external candidate outputs. This repository does not redistribute those assets or comparison implementations.

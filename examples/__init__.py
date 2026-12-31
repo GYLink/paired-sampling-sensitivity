@@ -1,1 +1,1 @@
-"""In-memory examples for both branches of Algorithm 1."""
+"""In-memory examples for both branches of PSSA (Algorithm 1)."""

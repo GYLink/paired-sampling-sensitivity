@@ -1,4 +1,4 @@
-"""Median runtime of the recurrence and hull on in-memory scores (S16)."""
+"""Median runtime of the PSSA recurrence and hull on synthetic scores (S15)."""
 from argparse import ArgumentParser
 from statistics import median
 from time import perf_counter

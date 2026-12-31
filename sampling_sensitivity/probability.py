@@ -92,7 +92,7 @@ def partial_accuracy(scores, labels, rho):
 
 
 def eligible_fraction(scores, labels):
-    """S9.1: probability of the necessary event E, in [0,1]."""
+    """S8.1: probability of the necessary event E, in [0,1]."""
     p = _wins(*_validate(scores, labels)).mean(axis=-1)
     return np.mean((p.min(axis=-1) > 0) & ((p < 1).sum(axis=-1) >= 2))
 

@@ -57,7 +57,7 @@ def matched_orders(pools, queries, labels, external, *, repeats, seed):
 
 
 def nested_tasks(classes, ways, draws, *, seed=7731):
-    """Sorted class subsets, nested only within each permutation (S8.3)."""
+    """Sorted class subsets, nested only within each permutation (S7.3)."""
     ways = tuple(ways)
     if not ways or min(ways) < 2 or max(ways) > classes or draws < 1:
         raise ValueError("Check task sizes and draw count")

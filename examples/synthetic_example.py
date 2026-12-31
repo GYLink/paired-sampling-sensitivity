@@ -1,6 +1,6 @@
-"""Run both branches on generated features and external candidate scores."""
+"""Run Paired Sampling Sensitivity Analysis (PSSA) on synthetic tasks."""
 import numpy as np
-from sampling_sensitivity import paired_analysis, assignment_accuracy
+from sampling_sensitivity import pssa, assignment_accuracy
 from sampling_sensitivity.sampling import matched_orders
 from experiments.sampling_sensitivity import sensitivity
 
@@ -31,7 +31,7 @@ def run(classes, seed=42, repeats=4):
         return out
 
     orders = matched_orders(support, queries, y, external, repeats=repeats, seed=seed)
-    result = paired_analysis(orders, mode=mode, delta=0.5)
+    result = pssa(orders, mode=mode, delta=0.5)
     check = sensitivity(support, queries, y, repeats=repeats, seed=seed)
     np.testing.assert_allclose(check["mean"]["D"], result["D"], atol=1e-10)
     return result
@@ -40,7 +40,7 @@ def run(classes, seed=42, repeats=4):
 if __name__ == "__main__":
     for n in (5, 10):
         out = run(n)
-        print(f"{n} classes: D = {out['D']:.4f} pp, paired MCSE = {out['mcse_D']:.4f} pp")
+        print(f"PSSA, {n} classes: D = {out['D']:.4f} pp, paired MCSE = {out['mcse_D']:.4f} pp")
         for k, row in out["decisions"].items():
             i = row["choice"]
             name = out["candidates"][i] if i is not None else "abstain"
