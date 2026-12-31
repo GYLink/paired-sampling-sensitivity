@@ -1,6 +1,6 @@
 # Paired Sampling Sensitivity Analysis (PSSA)
 
-Code for **Cross-Class Sampling Dependence and Classifier Ranking Stability in Few-Shot Object Recognition**
+Code for **How Cross-Class Sampling Dependence Affects Classifier Ranking Stability in Few-Shot Object Recognition**
 
 When recordings share a session index across objects, two samplers can pick exactly the same distribution of frames for each object and still produce different classifier rankings. PSSA compares classifiers on the same support sets and queries. It bounds their expected accuracy difference under a common sampling rule, then checks whether one classifier retains its lead across all admissible rules.
 
